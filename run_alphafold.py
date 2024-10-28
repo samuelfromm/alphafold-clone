@@ -141,6 +141,8 @@ flags.DEFINE_boolean('use_gpu_relax', None, 'Whether to relax on GPU. '
                      'Relax on GPU can be much faster than CPU, so it is '
                      'recommended to enable if possible. GPUs must be available'
                      ' if this setting is enabled.')
+flags.DEFINE_boolean('run_features_only', False, 'If True, stop after features (MSAs) have been created. ')
+
 
 FLAGS = flags.FLAGS
 
@@ -180,7 +182,8 @@ def predict_structure(
     amber_relaxer: relax.AmberRelaxation,
     benchmark: bool,
     random_seed: int,
-    models_to_relax: ModelsToRelax):
+    models_to_relax: ModelsToRelax,
+    run_features_only: bool,):
   """Predicts structure using AlphaFold for the given sequence."""
   logging.info('Predicting %s', fasta_name)
   timings = {}
@@ -202,6 +205,12 @@ def predict_structure(
   features_output_path = os.path.join(output_dir, 'features.pkl')
   with open(features_output_path, 'wb') as f:
     pickle.dump(feature_dict, f, protocol=4)
+
+  if run_features_only:
+    logging.info(
+        'Finished creating features for %s on %s: %.1fs',
+        model_name, fasta_name, timings['features'])
+    return
 
   unrelaxed_pdbs = {}
   unrelaxed_proteins = {}
@@ -449,7 +458,8 @@ def main(argv):
         amber_relaxer=amber_relaxer,
         benchmark=FLAGS.benchmark,
         random_seed=random_seed,
-        models_to_relax=FLAGS.models_to_relax)
+        models_to_relax=FLAGS.models_to_relax,
+        run_features_only=FLAGS.run_features_only,)
 
 
 if __name__ == '__main__':
