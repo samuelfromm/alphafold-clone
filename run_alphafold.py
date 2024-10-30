@@ -208,8 +208,8 @@ def predict_structure(
 
   if run_features_only:
     logging.info(
-        'Finished creating features for %s on %s: %.1fs',
-        model_name, fasta_name, timings['features'])
+        'Finished creating features for %s: %.1fs',
+        fasta_name, timings['features'])
     return
 
   unrelaxed_pdbs = {}
