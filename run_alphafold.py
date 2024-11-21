@@ -242,6 +242,11 @@ flags.DEFINE_boolean(
     "Whether to reuse features if they have already been created. Note that the features depend on max_template_date and other flags."
     "Useful for running more models with the same features as input.",
 )
+flags.DEFINE_integer(
+    "number_recycles",
+    None,
+    "Number of recycles. If not set, the default number of recycles will be used.",
+)
 
 FLAGS = flags.FLAGS
 
@@ -573,6 +578,16 @@ def main(argv):
             model_config.model.num_ensemble_eval = num_ensemble
         else:
             model_config.data.eval.num_ensemble = num_ensemble
+
+        # see flag number_recycles
+        if FLAGS.number_recycles:
+            logging.info(
+                f"Setting number of recycles to {FLAGS.number_recycles} (early stopping might still occur)."
+            )
+            model_config.model.num_recycle = FLAGS.number_recycles
+            if not run_multimer_system:
+                model_config.data.common.num_recycle = FLAGS.number_recycles
+
         model_params = data.get_model_haiku_params(
             model_name=model_name, data_dir=FLAGS.data_dir
         )
