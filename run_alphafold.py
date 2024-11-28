@@ -580,7 +580,7 @@ def main(argv):
             model_config.data.eval.num_ensemble = num_ensemble
 
         # see flag number_recycles
-        if FLAGS.number_recycles:
+        if FLAGS.number_recycles is not None:
             logging.info(
                 f"Setting number of recycles to {FLAGS.number_recycles} (early stopping might still occur)."
             )
