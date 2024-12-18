@@ -247,6 +247,22 @@ flags.DEFINE_integer(
     None,
     "Number of recycles. If not set, the default number of recycles will be used.",
 )
+flags.DEFINE_integer(
+    "num_msa",
+    None,
+    "Number of msa to use.",
+)
+flags.DEFINE_integer(
+    "num_extra_msa",
+    None,
+    "Number of extra msa to use.",
+)
+flags.DEFINE_boolean(
+    "resample_msa_in_recycling",
+    None,
+    "Whether to resample the MSA in each recycling step. ",
+)
+
 
 FLAGS = flags.FLAGS
 
@@ -578,6 +594,30 @@ def main(argv):
             model_config.model.num_ensemble_eval = num_ensemble
         else:
             model_config.data.eval.num_ensemble = num_ensemble
+
+        if FLAGS.num_msa is not None:
+            if "multimer" in model_name:
+                model_config.model.embeddings_and_evoformer.num_msa = FLAGS.num_msa
+            else:
+                model_config.data.eval.max_msa_clusters = FLAGS.num_msa
+
+        if FLAGS.num_extra_msa is not None:
+            if "multimer" in model_name:
+                model_config.model.embeddings_and_evoformer.num_extra_msa = (
+                    FLAGS.num_extra_msa
+                )
+            else:
+                model_config.data.common.max_extra_msa = FLAGS.num_extra_msa
+
+        if FLAGS.resample_msa_in_recycling is not None:
+            if "multimer" in model_name:
+                model_config.model.embeddings_and_evoformer.resample_msa_in_recycling = (
+                    FLAGS.resample_msa_in_recycling
+                )
+            else:
+                model_config.data.common.resample_msa_in_recycling = (
+                    FLAGS.resample_msa_in_recycling
+                )
 
         # see flag number_recycles
         if FLAGS.number_recycles is not None:
