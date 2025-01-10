@@ -247,6 +247,11 @@ flags.DEFINE_integer(
     None,
     "Number of recycles. If not set, the default number of recycles will be used.",
 )
+flags.DEFINE_boolean(
+    "dropout",
+    False,
+    "Whether to use dropout during inference. "
+)
 
 FLAGS = flags.FLAGS
 
@@ -578,6 +583,10 @@ def main(argv):
             model_config.model.num_ensemble_eval = num_ensemble
         else:
             model_config.data.eval.num_ensemble = num_ensemble
+
+        if FLAGS.dropout:
+            logging.info("Using dropout during inference.")
+            model_config.model.global_config.eval_dropout = True
 
         # see flag number_recycles
         if FLAGS.number_recycles is not None:

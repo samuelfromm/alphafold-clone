@@ -30,7 +30,7 @@ from alphafold.model import utils
 import haiku as hk
 import jax
 import jax.numpy as jnp
-
+from absl import logging
 
 _SOFTMAX_MASK = -1e9
 
@@ -53,6 +53,7 @@ def sigmoid_cross_entropy(logits, labels):
 def apply_dropout(*, tensor, safe_key, rate, is_training, broadcast_dim=None):
   """Applies dropout to a tensor."""
   if is_training and rate != 0.0:
+    logging.info("Applying dropout")
     shape = list(tensor.shape)
     if broadcast_dim is not None:
       shape[broadcast_dim] = 1
