@@ -41,6 +41,7 @@ from alphafold.relax import relax
 import jax.numpy as jnp
 import numpy as np
 from datetime import datetime
+import copy
 
 # Internal import (7716).
 
@@ -252,6 +253,13 @@ flags.DEFINE_boolean(
     False,
     "Whether to use dropout during inference. "
 )
+flags.DEFINE_float(
+    "msa_masking_fraction",
+    0, 
+    "Level of MSA randomization (0-1). If set to 0, no randomization will be performed. ",
+    lower_bound=0,
+    upper_bound=1
+)
 
 FLAGS = flags.FLAGS
 
@@ -346,15 +354,34 @@ def predict_structure(
     relax_metrics = {}
     ranking_confidences = {}
 
+
+    masked_feature_dict = copy.deepcopy(feature_dict)
+    msa = masked_feature_dict['msa']
+
     # Run the models.
     num_models = len(model_runners)
     for model_index, (model_name, model_runner) in enumerate(model_runners.items()):
         logging.info("Running model %s on %s", model_name, fasta_name)
         t_0 = time.time()
         model_random_seed = model_index + random_seed * num_models
-        processed_feature_dict = model_runner.process_features(
-            feature_dict, random_seed=model_random_seed
-        )
+
+        if FLAGS.msa_rand_fraction > 0:
+            logging.info(f'Masking MSA columns, Substitution: X (Unknown), fraction: {FLAGS.msa_masking_fraction} %')
+            n_res = msa.shape[1]
+            columns_to_randomize = np.random.choice(range(0, n_res), size=int(n_res*FLAGS.msa_masking_fraction), replace=False) # Without replacement
+            logging.info(f'Masking positions {columns_to_randomize}')
+            for col in columns_to_randomize:
+                msa[1:, col] = np.array([20]*(masked_feature_dict['msa'].shape[0]-1))  # Replace MSA columns with X (20)
+            masked_feature_dict['msa'] = msa
+
+            processed_feature_dict = model_runner.process_features(
+                masked_feature_dict, random_seed=model_random_seed
+            )
+        else:
+            processed_feature_dict = model_runner.process_features(
+                feature_dict, random_seed=model_random_seed
+            )
+
         timings[f"process_features_{model_name}"] = time.time() - t_0
 
         t_0 = time.time()
@@ -387,6 +414,9 @@ def predict_structure(
 
         # Remove jax dependency from results.
         np_prediction_result = _jnp_to_np(dict(prediction_result))
+
+        if FLAGS.msa_rand_fraction > 0:
+            np_prediction_result['X_msa_indexes']=columns_to_randomize
 
         # Save the model outputs.
         result_output_path = os.path.join(output_dir, f"result_{model_name}.pkl")
