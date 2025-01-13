@@ -365,7 +365,7 @@ def predict_structure(
         t_0 = time.time()
         model_random_seed = model_index + random_seed * num_models
 
-        if FLAGS.msa_rand_fraction > 0:
+        if FLAGS.msa_masking_fraction > 0:
             logging.info(f'Masking MSA columns, Substitution: X (Unknown), fraction: {FLAGS.msa_masking_fraction} %')
             n_res = msa.shape[1]
             columns_to_randomize = np.random.choice(range(0, n_res), size=int(n_res*FLAGS.msa_masking_fraction), replace=False) # Without replacement
@@ -415,7 +415,7 @@ def predict_structure(
         # Remove jax dependency from results.
         np_prediction_result = _jnp_to_np(dict(prediction_result))
 
-        if FLAGS.msa_rand_fraction > 0:
+        if FLAGS.msa_masking_fraction > 0:
             np_prediction_result['X_msa_indexes']=columns_to_randomize
 
         # Save the model outputs.
