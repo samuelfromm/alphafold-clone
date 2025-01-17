@@ -256,7 +256,7 @@ flags.DEFINE_boolean(
 flags.DEFINE_float(
     "msa_masking_fraction",
     0, 
-    "Level of MSA randomization (0-1). If set to 0, no randomization will be performed. ",
+    "Level of MSA randomization (0-1). If set to 0, no randomization will be performed. Otherwise, entry in the MSA will be replaced with X with the given probability.",
     lower_bound=0,
     upper_bound=1
 )
@@ -366,12 +366,13 @@ def predict_structure(
         model_random_seed = model_index + random_seed * num_models
 
         if FLAGS.msa_masking_fraction > 0:
-            logging.info(f'Masking MSA columns, Substitution: X (Unknown), fraction: {FLAGS.msa_masking_fraction} %')
+            logging.info(f'Masking MSA (per entry), Substitution: X (Unknown), fraction: {FLAGS.msa_masking_fraction} %')
             n_res = msa.shape[1]
-            columns_to_randomize = np.random.choice(range(0, n_res), size=int(n_res*FLAGS.msa_masking_fraction), replace=False) # Without replacement
-            logging.info(f'Masking positions {columns_to_randomize}')
-            for col in columns_to_randomize:
-                msa[1:, col] = np.array([20]*(masked_feature_dict['msa'].shape[0]-1))  # Replace MSA columns with X (20)
+            n_seq = msa.shape[0]
+
+            mask = np.random.rand(n_seq - 1, n_res) < FLAGS.msa_masking_fraction
+            msa[1:, :] = np.where(mask, 20, msa[1:, :]) # Replace MSA entries with X (20) according to mask
+
             masked_feature_dict['msa'] = msa
 
             processed_feature_dict = model_runner.process_features(
@@ -416,7 +417,7 @@ def predict_structure(
         np_prediction_result = _jnp_to_np(dict(prediction_result))
 
         if FLAGS.msa_masking_fraction > 0:
-            np_prediction_result['X_msa_indexes']=columns_to_randomize
+            np_prediction_result['X_msa_mask']=mask
 
         # Save the model outputs.
         result_output_path = os.path.join(output_dir, f"result_{model_name}.pkl")
