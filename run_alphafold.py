@@ -376,7 +376,8 @@ def predict_structure(
             columns_to_randomize = np.random.choice(range(0, n_res), size=int(n_res*FLAGS.msa_masking_fraction), replace=False) # Without replacement
             logging.info(f'Masking positions {columns_to_randomize}')
             for col in columns_to_randomize:
-                msa[1:, col] = np.where(msa[1:, res_idx] != gap_idx, x_idx, msa[1:, col]) # Replace MSA columns with X (20) unless it has gap index
+                msa[1:, col] = np.array([20]*(masked_feature_dict['msa'].shape[0]-1))  # Replace MSA columns with X (20)
+                #msa[1:, col] = np.where(msa[1:, res_idx] != gap_idx, x_idx, msa[1:, col]) # Replace MSA columns with X (20) unless it has gap index
             masked_feature_dict['msa'] = msa
 
             processed_feature_dict = model_runner.process_features(
