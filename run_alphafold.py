@@ -355,9 +355,6 @@ def predict_structure(
     ranking_confidences = {}
 
 
-    masked_feature_dict = copy.deepcopy(feature_dict)
-    msa = masked_feature_dict['msa']
-
     # Run the models.
     num_models = len(model_runners)
     for model_index, (model_name, model_runner) in enumerate(model_runners.items()):
@@ -366,6 +363,10 @@ def predict_structure(
         model_random_seed = model_index + random_seed * num_models
 
         if FLAGS.msa_masking_fraction > 0:
+            masked_feature_dict = copy.deepcopy(feature_dict)
+            msa = masked_feature_dict['msa']
+
+            
             logging.info(f'Masking MSA (per entry), Substitution: X (Unknown), fraction: {FLAGS.msa_masking_fraction} %')
             n_res = msa.shape[1]
             n_seq = msa.shape[0]
