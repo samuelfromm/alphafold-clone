@@ -1,3 +1,11 @@
+
+
+This repository contains code implementations of various AlphaFold2-based methods evaluated in the study: ["Evaluating Deep Learning Based Structure Prediction Methods on Antibody-Antigen Complexes"](https://www.biorxiv.org/content/10.1101/2025.07.11.662141v1).
+
+Each branch in this repository corresponds to a different method analyzed in the study. For detailed descriptions of the implemented methods (including references to the original publications) please refer to the paper linked above.
+
+---------------------------------------------
+
 ![header](imgs/header.jpg)
 
 # AlphaFold
